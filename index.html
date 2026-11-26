@@ -351,10 +351,11 @@ function boot(){
 
   // ---- ベイク版のタイル床＋木目カウンターを重ねる（realtimeのM_Floor/M_Counter/M_CounterTopは隠す）----
   // ベイクのGI・タイル・木目が焼かれた面。emissiveなのでライト非依存＝AgXで出る。
-  // offset Y=-1.953：baked床ローカルY0.6→realtime床面world-1.353、カウンター天板Y1.7→-0.253も同時に整合。
+  // extract_fc.py がノード変換を焼き込むので、この面は diorama.glb と同じモデル空間にある。
+  // よってオフセットは model.position と同じ -center.y = -1.3525。
   new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load('./assets/floor_counter_opt.glb', (g)=>{
     const f = g.scene;
-    f.position.set(0, -1.953, 0);
+    f.position.set(0, -1.3525, 0);
     f.traverse(o=>{ if(o.isMesh){ o.renderOrder = 0; o.receiveShadow = false; o.castShadow = false; } });
     scene.add(f);
   });
