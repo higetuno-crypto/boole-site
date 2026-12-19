@@ -149,7 +149,7 @@
 <body>
   <div id="bg"></div>
   <canvas id="c"></canvas>
-  <img id="poster" src="./assets/poster.jpg" alt="BOOLE" />
+  <img id="poster" src="./assets/poster.jpg" alt="BOOLE" loading="lazy" />
 
   <header id="mark">
     <h1 class="name">BOOLE</h1>
@@ -417,10 +417,15 @@ function boot(){
   addEventListener('resize', ()=>{
     renderer.setSize(innerWidth, innerHeight);
     frameCamera();
+    lastFrame = -Infinity;   // setSize で画面が消えるので、次のコマを間引かず描く
   });
 
   const clock = new THREE.Clock();
-  renderer.setAnimationLoop(()=>{
+  // 動きがゆっくりなので毎秒約30コマに抑える（発熱・電池対策）。4ms は画面の更新間隔の揺れの余裕
+  let lastFrame = -Infinity;
+  renderer.setAnimationLoop((now)=>{
+    if(!TUNE && now - lastFrame < 1000/30 - 4) return;
+    lastFrame = now;
     const t = clock.getElapsedTime();
     const dt = clock.getDelta ? 0 : 0; // (getDelta は使わず getElapsedTime で進める)
 
@@ -430,8 +435,8 @@ function boot(){
       if(updateHud) updateHud();
     } else {
       // 微視差：カメラをほんの少しだけ振る
-      tilt.x += (tilt.tx - tilt.x) * 0.04;
-      tilt.y += (tilt.ty - tilt.y) * 0.04;
+      tilt.x += (tilt.tx - tilt.x) * 0.08;   // 30コマ/秒での追従の速さ
+      tilt.y += (tilt.ty - tilt.y) * 0.08;
       camera.position.copy(VIEW_DIR).normalize().multiplyScalar(CAM_DIST).add(TARGET);
       camera.position.x += tilt.x * 0.5;
       camera.position.y += -tilt.y * 0.3;
