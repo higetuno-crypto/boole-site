@@ -1,5 +1,4 @@
 const $ = s => document.querySelector(s);
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const toggle = $('#toggle'), menu = $('#menu');
 function setMenu(open) {
   menu.hidden = !open;
@@ -26,7 +25,7 @@ const observer = new IntersectionObserver(entries => {
     entry.target.classList.add('seen');
     observer.unobserve(entry.target);
   }
-}, {rootMargin:reduced.matches ? '0px 0px -110px' : '0px 0px -5%'});
+}, {rootMargin:'0px 0px -5%'});
 document.querySelectorAll('.draw, h2, .headline, .listening, .intro>p, dl>div, .route, article>p, .profile img, .profile>div, .entrance img').forEach(el => {
   el.querySelectorAll(':scope.draw path, :scope.draw circle').forEach((path,i) => {
     path.setAttribute('pathLength', 1);
@@ -81,27 +80,6 @@ function advance(direction) {
     return transition.finished.then(() => advance(direction));
   }
   const current = strip.children[2];
-  // Fade the old view over the new one with only a short horizontal shift.
-  if (reduced.matches) {
-    const outgoing = strip.cloneNode(true);
-    outgoing.classList.add('outgoing');
-    outgoing.setAttribute('aria-hidden', 'true');
-    strip.after(outgoing);
-    current.classList.remove('active');
-    if (direction > 0) strip.append(strip.firstElementChild);
-    else strip.prepend(strip.lastElementChild);
-    align();
-    transition = outgoing.animate([
-      {opacity:1, transform:outgoing.style.transform},
-      {opacity:0, transform:`${outgoing.style.transform} translateX(${-20 * direction}px)`}
-    ], {duration:900, easing:'ease-in-out', fill:'forwards'});
-    transition.finished.then(() => {
-      outgoing.remove();
-      transition = null;
-    });
-    schedule();
-    return;
-  }
   if (direction < 0) strip.prepend(strip.lastElementChild);
   const next = strip.children[direction > 0 ? 3 : 2];
   next.classList.add('active');
@@ -155,7 +133,7 @@ function glide(time) {
   lastTime = time;
   if (time > coastUntil && !viewer.open && !(hover.matches && film.matches(':hover')) &&
       !film.querySelector(':focus-visible')) {
-    distance += dt * (reduced.matches ? .016 : .032);
+    distance += dt * .032;
     if (distance >= 1) {
       film.scrollLeft = (film.scrollLeft + Math.floor(distance)) % gallery.offsetWidth;
       distance %= 1;
@@ -187,18 +165,15 @@ setFilm(filmStopped);
 const video = $('.window video');
 let videoVisible = false;
 function updateVideo() {
-  if (videoVisible && !reduced.matches && !video.ended) {
-    video.play().catch(() => { /* The poster stays visible when autoplay is unavailable. */ });
+  if (videoVisible && !video.ended) {
+    // Low Power Mode blocks autoplay: start on the next touch instead.
+    video.play().catch(() => addEventListener('touchend', updateVideo, {once:true, passive:true}));
   } else video.pause();
 }
 new IntersectionObserver(([entry]) => {
   videoVisible = entry.isIntersecting;
   updateVideo();
 }, {threshold:.3}).observe(video);
-reduced.onchange = () => {
-  transition?.finish();
-  updateVideo();
-};
 film.addEventListener('click', e => {
   const link = e.target.closest('a');
   if (!link || !viewer.showModal || e.ctrlKey || e.shiftKey || e.metaKey || e.altKey) return;
