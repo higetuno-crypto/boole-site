@@ -26,7 +26,7 @@ const observer = new IntersectionObserver(entries => {
     entry.target.classList.add('seen');
     observer.unobserve(entry.target);
   }
-}, {rootMargin:'0px 0px -5%'});
+}, {rootMargin:reduced.matches ? '0px 0px -110px' : '0px 0px -5%'});
 document.querySelectorAll('.draw, h2, .headline, .listening, .intro>p, dl>div, .route, article>p, .profile img, .profile>div, .entrance img').forEach(el => {
   el.querySelectorAll(':scope.draw path, :scope.draw circle').forEach((path,i) => {
     path.setAttribute('pathLength', 1);
@@ -58,7 +58,7 @@ function swipe(area, move) {
 }
 
 const strip = $('.strip'), slides = [...strip.children], pause = $('.controls .pause');
-let stopped = reduced.matches, timer, transition, visible = false;
+let stopped = false, timer, transition, visible = false;
 function center(frame) {
   const x = -frame.offsetLeft - frame.offsetWidth/2;
   return 'translate3d(' + x + 'px,0,0)';
@@ -81,11 +81,32 @@ function advance(direction) {
     return transition.finished.then(() => advance(direction));
   }
   const current = strip.children[2];
+  // Fade the old view over the new one with only a short horizontal shift.
+  if (reduced.matches) {
+    const outgoing = strip.cloneNode(true);
+    outgoing.classList.add('outgoing');
+    outgoing.setAttribute('aria-hidden', 'true');
+    strip.after(outgoing);
+    current.classList.remove('active');
+    if (direction > 0) strip.append(strip.firstElementChild);
+    else strip.prepend(strip.lastElementChild);
+    align();
+    transition = outgoing.animate([
+      {opacity:1, transform:outgoing.style.transform},
+      {opacity:0, transform:`${outgoing.style.transform} translateX(${-20 * direction}px)`}
+    ], {duration:900, easing:'ease-in-out', fill:'forwards'});
+    transition.finished.then(() => {
+      outgoing.remove();
+      transition = null;
+    });
+    schedule();
+    return;
+  }
   if (direction < 0) strip.prepend(strip.lastElementChild);
   const next = strip.children[direction > 0 ? 3 : 2];
   next.classList.add('active');
   transition = strip.animate([{transform:center(current)}, {transform:center(next)}], {
-    duration: reduced.matches ? 0 : 1250, easing:'cubic-bezier(.65,0,.23,1)'
+    duration:1250, easing:'cubic-bezier(.65,0,.23,1)'
   });
   transition.finished.then(() => {
     current.classList.remove('active');
@@ -127,14 +148,14 @@ copy.setAttribute('aria-hidden','true');
 copy.querySelectorAll('a').forEach(a => a.tabIndex = -1);
 film.append(copy);
 // Keep native touch scrolling. Wrap at the identical second row of photos.
-let filmStopped = reduced.matches, frameId, lastTime, coastUntil = 0, distance = 0;
+let filmStopped = false, frameId, lastTime, coastUntil = 0, distance = 0;
 const hover = matchMedia('(hover:hover)');
 function glide(time) {
   const dt = Math.min(time - lastTime, 64);
   lastTime = time;
   if (time > coastUntil && !viewer.open && !(hover.matches && film.matches(':hover')) &&
       !film.querySelector(':focus-visible')) {
-    distance += dt * .032;
+    distance += dt * (reduced.matches ? .016 : .032);
     if (distance >= 1) {
       film.scrollLeft = (film.scrollLeft + Math.floor(distance)) % gallery.offsetWidth;
       distance %= 1;
@@ -161,20 +182,22 @@ for (const event of ['touchend','touchcancel','wheel']) {
   film.addEventListener(event, () => coastUntil = performance.now()+2400, {passive:true});
 }
 filmPause.onclick = () => setFilm(!filmStopped);
-setFilm(reduced.matches);
+setFilm(filmStopped);
 
 const video = $('.window video');
-new IntersectionObserver(([entry]) => {
-  if (entry.isIntersecting && !reduced.matches && !video.ended) {
+let videoVisible = false;
+function updateVideo() {
+  if (videoVisible && !reduced.matches && !video.ended) {
     video.play().catch(() => { /* The poster stays visible when autoplay is unavailable. */ });
   } else video.pause();
+}
+new IntersectionObserver(([entry]) => {
+  videoVisible = entry.isIntersecting;
+  updateVideo();
 }, {threshold:.3}).observe(video);
 reduced.onchange = () => {
-  if (reduced.matches) video.pause();
-  stopped = reduced.matches;
-  playState(pause, stopped);
-  schedule();
-  setFilm(stopped);
+  transition?.finish();
+  updateVideo();
 };
 film.addEventListener('click', e => {
   const link = e.target.closest('a');

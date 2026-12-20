@@ -41,6 +41,8 @@ nav:not(#menu){display:none}
 svg.autograph{stroke-width:3}
 .scene{position:relative;--h:clamp(215px,min(93vw,44svh,calc(100svh - 406px - var(--base) - env(safe-area-inset-top))),485px);--gap:clamp(11px,2.3vw,34px);--w:min(77vw,410px)}
 .reel,.film{overflow:hidden}
+.reel{position:relative}
+.strip.outgoing{position:absolute;top:0;left:0;background:var(--paper);pointer-events:none}
 .reel,dialog img{touch-action:pan-y pinch-zoom;user-select:none}
 .strip,.gallery,.film{display:flex;align-items:center;width:max-content}
 .strip{position:relative;height:var(--h);gap:var(--gap);margin-left:50%;transform:translateX(calc(-2.5 * var(--w) - 2 * var(--gap)))}
@@ -227,13 +229,13 @@ footer small{display:block;margin-top:12px;opacity:.7}
 @keyframes ink{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
 @keyframes unfold{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.draw :is(path,circle){stroke-dasharray:1;stroke-dashoffset:1}
+.seen.draw :is(path,circle){animation:ink 1.15s ease-in-out forwards;animation-delay:var(--delay,0s)}
+.seen.autograph :is(path,circle){animation-duration:.85s}
 @media(prefers-reduced-motion:no-preference){
   html{scroll-behavior:smooth}
   .title a{animation:rise .75s both}
   .strip{animation:open 1s cubic-bezier(.22,.61,.36,1) both}
-  .draw :is(path,circle){stroke-dasharray:1;stroke-dashoffset:1}
-  .seen.draw :is(path,circle){animation:ink 1.15s ease-in-out forwards;animation-delay:var(--delay,0s)}
-  .seen.autograph :is(path,circle){animation-duration:.85s}
   .waiting{opacity:0}
   .seen:is(h2,.headline,.listening,.intro>p,dl>div,.route,article>p,.profile>div){animation:rise .84s var(--delay,0s) backwards}
   .seen:is(.profile img,.entrance img){animation:unfold 1.05s cubic-bezier(.22,.65,.3,1) backwards}
@@ -245,5 +247,6 @@ footer small{display:block;margin-top:12px;opacity:.7}
   }
 }
 @media(prefers-reduced-motion:reduce){
-  *,*:before,*:after{animation:none!important;transition:none!important}
+  .place svg,#menu,.strip .active img,.shear .blade,.spark{animation:none}
+  .gallery img,.gallery a:hover img{transform:none;transition:none}
 }
