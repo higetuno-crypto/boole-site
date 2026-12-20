@@ -43,7 +43,7 @@ svg.autograph{stroke-width:3}
 .reel,.film{overflow:hidden}
 .reel,dialog img{touch-action:pan-y pinch-zoom;user-select:none}
 .strip,.gallery,.film{display:flex;align-items:center;width:max-content}
-.strip{position:relative;height:var(--h);gap:var(--gap);margin-left:50%;transform:translateX(calc(-2.5 * var(--w) - 2 * var(--gap)))}
+.strip{position:relative;pointer-events:none;height:var(--h);gap:var(--gap);margin-left:50%;transform:translateX(calc(-2.5 * var(--w) - 2 * var(--gap)))}
 .strip figure{width:var(--w);height:100%;overflow:hidden;flex:none}
 .strip img{height:100%;pointer-events:none;filter:saturate(.86) sepia(.08)}
 .strip .wide img{object-position:41% 60%}
