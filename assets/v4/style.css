@@ -164,6 +164,7 @@ footer{padding-bottom:calc(118px + var(--base))}
 .footline{border-top:var(--line);padding:38px 0;gap:20px}
 .footline .brand{width:clamp(120px,38vw,380px)}
 footer .text-link{font:12px/1.5 Arial,sans-serif}
+footer p{margin:0 0 12px;font:12px/1.8 Arial,sans-serif;opacity:.8}
 footer small{display:block;margin-top:12px;opacity:.7}
 @media(min-width:760px){
   header{padding:18px 4vw 0}
