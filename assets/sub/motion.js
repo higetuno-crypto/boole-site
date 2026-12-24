@@ -129,6 +129,186 @@ if (hair) {
   loop(hair, step);
 }
 
+// Hand the visitor a picture of what they made: share sheet on phones, download elsewhere.
+async function keep(name, line, dark, paint) {
+  const card = document.createElement('canvas'), pen = card.getContext('2d');
+  const serif = getComputedStyle(document.documentElement).getPropertyValue('--serif') || 'serif';
+  card.width = 1080; card.height = 1350;
+  pen.fillStyle = dark ? '#34353c' : '#faf7ef';
+  pen.fillRect(0, 0, 1080, 1350);
+  paint(pen, serif);
+  pen.fillStyle = dark ? '#fbf8ef' : '#242119';
+  pen.textAlign = 'center';
+  pen.font = `500 52px ${serif}`;
+  pen.fillText(line, 540, 1224);
+  pen.font = '28px Arial, sans-serif';
+  pen.fillText('大和駅 徒歩3分のヘアサロン BOOLE（ブール）', 540, 1284);
+  const blob = await new Promise(done => card.toBlob(done, 'image/png'));
+  const file = new File([blob], `boole-${name}.png`, {type:'image/png'});
+  window.gtag?.('event', 'share', {method:'image', content_type:name});
+  if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({files:[file]})) {
+    const text = `${line} BOOLE（大和駅のヘアサロン） https://higetuno-crypto.github.io/boole-site/${name}.html?utm_source=share&utm_medium=social`;
+    try { return await navigator.share({files:[file], text}); }
+    catch (error) { if (error.name === 'AbortError') return; }
+  }
+  const link = Object.assign(document.createElement('a'), {href:URL.createObjectURL(blob), download:file.name});
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 4000);
+}
+
+// Haircut: strands grow wild, the scissors follow a neat outline, and the visitor can take over.
+// Everything is measured in head sizes (R = 1), centred on the face.
+const cut = $('.cut');
+if (cut) {
+  const canvas = $('canvas', cut), pen = canvas.getContext('2d'), shear = $('svg', cut), pause = $('.stage-pause');
+  const STEPS = 9, INK = '#242119', SKIN = '#faf7ef', RED = '#ed512c';
+  const PATH = [[-1.12,.3],[-1.08,-.35],[-.92,-.86],[-.42,-1.24],[.25,-1.36],[.8,-1.08],[1.06,-.4],[1.1,.3]];
+  const wild = n => { const s = Math.sin(n*91.7)*43758.5453; return s - Math.floor(s); };
+  const hairs = Array.from({length:330}, (_, i) => {
+    const a = Math.PI*(.98 + 1.04*wild(i + 1)), t = wild(i + 400), max = .62 + wild(i + 800)*.62;
+    return {x:Math.cos(a)*(.68 + .17*t), y:-.12 + Math.sin(a)*(.44 + .46*t), t, max, len:max,
+      a:a + (wild(i + 1200) - .5)*.8 + .22, droop:1.1 + wild(i + 1600)*1.3, p:wild(i + 2000)*6.28,
+      tone:['#242119', '#3a2f25', '#5a4433', '#242119'][i % 4], points:[]};
+  }).sort((a, b) => b.t - a.t);
+  let w, h, R, cx, cy, clock = 0, lastCut = 0, touring = false, wait = 1, along = 0, leg = 0, bits = [], finger = null, stopped = false, calm = 0, hold = 3;
+  const blade = {x:1.3, y:.4};
+  function size() {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    w = cut.clientWidth; h = cut.clientHeight;
+    canvas.width = w*dpr; canvas.height = h*dpr;
+    R = Math.min(w*.25, h*.235); cx = w/2; cy = h*.6;
+  }
+  function bend(s) {
+    let x = s.x, y = s.y, a = s.a;
+    const seg = s.len/STEPS;
+    s.points = [[x, y]];
+    for (let k = 1; k <= STEPS; k++) {
+      a += Math.sin(Math.PI/2 - a)*seg*s.droop + Math.sin(clock*1.6 + s.p + k*.7)*.035;
+      x += Math.cos(a)*seg; y += Math.sin(a)*seg;
+      s.points.push([x, y]);
+    }
+  }
+  function snip(from, to) {
+    const dx = to.x - from.x, dy = to.y - from.y, long = dx*dx + dy*dy || 1e-6;
+    for (const s of hairs) for (let k = 1; k <= STEPS; k++) {
+      const [x, y] = s.points[k], q = Math.max(0, Math.min(1, ((x - from.x)*dx + (y - from.y)*dy)/long));
+      if (Math.hypot(x - from.x - q*dx, y - from.y - q*dy) > .1 || s.len < .14) continue;
+      if (bits.length < 160) bits.push({points:s.points.slice(k - 1).map(([a, b]) => [a - x, b - y]), x, y, vx:(Math.random() - .5)*.7, vy:-.3*Math.random(), r:0, spin:(Math.random() - .5)*4, tone:s.tone});
+      s.len = Math.max(.12, s.len*(k - .5)/STEPS);
+      lastCut = clock;
+      bend(s);
+      break;
+    }
+  }
+  function tour(dt) {
+    along += dt*1.15;
+    for (;;) {
+      const [ax, ay] = PATH[leg], [bx, by] = PATH[leg + 1], d = Math.hypot(bx - ax, by - ay);
+      if (along < d) return {x:ax + (bx - ax)*along/d, y:ay + (by - ay)*along/d};
+      along -= d;
+      if (++leg < PATH.length - 1) continue;
+      leg = along = 0; touring = false; wait = 8.5;
+      return {x:bx, y:by};
+    }
+  }
+  const trace = (points, close) => {
+    pen.beginPath();
+    points.forEach(([x, y], i) => i ? pen.lineTo(x, y) : pen.moveTo(x, y));
+    if (close) pen.closePath();
+    pen.stroke();
+  };
+  const shape = (path, fill, stroke = INK) => {
+    if (fill) { pen.fillStyle = fill; pen.fill(path); }
+    if (stroke) { pen.strokeStyle = stroke; pen.stroke(path); }
+  };
+  const CAPE = new Path2D('M-.3 .98C-.42 1.1 -.9 1.14 -1.22 1.42C-1.4 1.6 -1.46 1.9 -1.5 2.6H1.5C1.46 1.9 1.4 1.6 1.22 1.42C.9 1.14 .42 1.1 .3 .98Q0 1.22 -.3 .98Z');
+  const NECK = new Path2D('M-.32 .7V1.02Q0 1.24 .32 1.02V.7Z');
+  const FACE = new Path2D('M-.8 -.2C-.82 .3 -.72 .62 -.42 .86C-.2 1.03 .2 1.03 .42 .86C.72 .62 .82 .3 .8 -.2C.76 -.9 -.76 -.9 -.8 -.2Z');
+  const EARS = new Path2D('M-.79 .02C-.98 -.1 -1.02 .32 -.76 .34M.79 .02C.98 -.1 1.02 .32 .76 .34');
+  const CAP = new Path2D('M-.85 -.02C-.92 -.75 -.5 -1.03 0 -1.03S.92 -.75 .85 -.02C.8 -.1 .74 -.2 .7 -.3C.5 -.5 .3 -.55 0 -.53S-.5 -.5 -.7 -.3C-.74 -.2 -.8 -.1 -.85 -.02Z');
+  function portrait() {
+    pen.lineCap = pen.lineJoin = 'round';
+    pen.lineWidth = .032;
+    shape(CAPE, '#f5eaca'); shape(NECK, SKIN); shape(EARS, SKIN); shape(FACE, SKIN);
+    const look = Math.hypot(blade.x, blade.y - .1) || 1, ex = blade.x/look*.045, ey = (blade.y - .1)/look*.045;
+    const blink = clock % 4.3 < .13;
+    for (const side of [-1, 1]) {
+      pen.strokeStyle = INK;
+      if (blink) trace([[side*.3 - .07, .16], [side*.3 + .07, .16]]);
+      else { pen.beginPath(); pen.arc(side*.3 + ex, .14 + ey, .052, 0, 7); pen.fillStyle = INK; pen.fill(); }
+      pen.lineWidth = .06;
+      trace([[side*.44, -.05 - calm*.03], [side*.3, -.1 - calm*.05], [side*.17, -.06 - calm*.04 + (1 - calm)*.03]]);
+      pen.lineWidth = .032;
+      pen.beginPath(); pen.arc(side*.5, .42, .1, 0, 7); pen.globalAlpha = calm*.5; pen.fillStyle = RED; pen.fill(); pen.globalAlpha = 1;
+    }
+    trace([[.02, .2], [.08, .4], [-.02, .42]]);
+    pen.beginPath(); pen.moveTo(-.19, .62); pen.quadraticCurveTo(0, .58 + calm*.24, .19, .62 - calm*.02); pen.stroke();
+    shape(CAP, INK, null);
+    for (const s of hairs) { pen.strokeStyle = s.tone; pen.lineWidth = .026; trace(s.points); }
+  }
+  function render() {
+    const dpr = canvas.width/w;
+    pen.setTransform(1, 0, 0, 1, 0, 0);
+    pen.clearRect(0, 0, canvas.width, canvas.height);
+    pen.setTransform(R*dpr, 0, 0, R*dpr, cx*dpr, cy*dpr);
+    portrait();
+    for (const b of bits) {
+      pen.save(); pen.translate(b.x, b.y); pen.rotate(b.r);
+      pen.strokeStyle = b.tone; pen.lineWidth = .026; trace(b.points);
+      pen.restore();
+    }
+  }
+  function step(dt) {
+    if (stopped && finger == null) dt = 0;
+    clock += dt;
+    const from = {...blade};
+    let goal = {x:Math.min(1.42, w/2/R - .35), y:.2 + Math.sin(clock*2)*.04}, speed = 5;
+    if (finger) { goal = finger; speed = 24; touring = false; hold = 8; wait = 14; }
+    else if (touring) { goal = tour(dt); speed = 14; }
+    else if ((wait -= dt) <= 0) { touring = true; hold = 3; }
+    blade.x += (goal.x - blade.x)*Math.min(1, dt*speed);
+    blade.y += (goal.y - blade.y)*Math.min(1, dt*speed);
+    const growing = !touring && !finger && clock - lastCut > hold;
+    let total = 0;
+    for (const s of hairs) {
+      if (growing) s.len = Math.min(s.max, s.len + dt*.2*s.max/.8);
+      total += s.len/s.max;
+      bend(s);
+    }
+    calm += ((total/hairs.length < .62 ? 1 : 0) - calm)*Math.min(1, dt*3);
+    if (touring || finger) snip(from, blade);
+    for (const b of bits) { b.vy += dt*3.2; b.x += b.vx*dt; b.y += b.vy*dt; b.r += b.spin*dt; }
+    bits = bits.filter(b => b.y < 2.4);
+    render();
+    const size = shear.clientWidth;
+    shear.style.transform = `translate3d(${cx + blade.x*R - size*.8}px,${cy + blade.y*R - size*.38}px,0)`;
+  }
+  const point = e => { const r = cut.getBoundingClientRect(); return {x:(e.clientX - r.left - cx)/R, y:(e.clientY - r.top - cy)/R}; };
+  cut.addEventListener('pointerdown', e => { if (e.isPrimary) { finger = point(e); cut.setPointerCapture(e.pointerId); } });
+  cut.addEventListener('pointermove', e => {
+    if (!finger || !e.isPrimary) return;
+    const next = point(e);
+    snip(finger, next); // cut the whole stroke, even when the finger outruns the scissors
+    finger = next;
+  });
+  for (const end of ['pointerup', 'pointercancel']) cut.addEventListener(end, () => finger = null);
+  pause.onclick = () => playState(pause, stopped = !stopped);
+  $('.keep').onclick = () => keep('mens', 'わたしが切りました。', false, (to, serif) => {
+    to.fillStyle = INK; to.textAlign = 'center';
+    to.font = `330px ${serif}`;
+    to.letterSpacing = '-22px';
+    to.fillText('BOOLE', 530, 330);
+    to.letterSpacing = '0px';
+    const zoom = 1080/Math.min(w, R*4.3)*w/canvas.width, high = canvas.height*zoom;
+    to.save(); to.beginPath(); to.rect(0, 0, 1080, 1140); to.clip();
+    to.drawImage(canvas, 540 - canvas.width*zoom/2, 1140 - high, canvas.width*zoom, high);
+    to.restore();
+  });
+  new ResizeObserver(size).observe(cut);
+  size();
+  loop(cut, step);
+}
+
 const rails = $('.rails');
 if (rails) {
   const pause = $('.stage-pause');
@@ -211,6 +391,17 @@ if (board) {
     pen.clearRect(0, 0, width, board.clientHeight);
     board.classList.remove('used');
   };
+  $('.keep', board).onclick = () => keep('kids', '黒板に、らくがき。', true, to => {
+    const photo = $('img', board), box = photo.getBoundingClientRect(), high = board.clientHeight - 60, zoom = Math.min(1080/width, 1130/high);
+    to.save(); to.beginPath(); to.rect(0, 0, 1080, high*zoom); to.clip();
+    to.translate(540 - width*zoom/2, 0); to.scale(zoom, zoom);
+    to.drawImage(photo, 0, 0, width, width*photo.naturalHeight/photo.naturalWidth);
+    const fade = to.createLinearGradient(0, box.height*.72, 0, box.height);
+    fade.addColorStop(0, '#34353c00'); fade.addColorStop(1, '#34353c');
+    to.fillStyle = fade; to.fillRect(0, box.height*.72, width, high);
+    to.drawImage(canvas, 0, 0, width, board.clientHeight);
+    to.restore();
+  });
   new ResizeObserver(size).observe(board);
   size();
 }
