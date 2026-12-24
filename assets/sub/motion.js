@@ -156,21 +156,22 @@ async function keep(name, line, dark, paint) {
   setTimeout(() => URL.revokeObjectURL(link.href), 4000);
 }
 
-// Haircut: strands grow wild, the scissors follow a neat outline, and the visitor can take over.
+// Haircut: scissors tidy the wild hair, the next morning brings bed hair, and one pass of the dryer fixes it.
+// The visitor can take over the scissors or the dryer at any point.
 // Everything is measured in head sizes (R = 1), centred on the face.
 const cut = $('.cut');
 if (cut) {
-  const canvas = $('canvas', cut), pen = canvas.getContext('2d'), shear = $('svg', cut), pause = $('.stage-pause');
+  const canvas = $('canvas', cut), pen = canvas.getContext('2d'), shear = $('.shear', cut), dryer = $('.dryer', cut), hint = $('.hint span'), pause = $('.stage-pause');
   const STEPS = 9, INK = '#242119', SKIN = '#faf7ef', RED = '#ed512c';
   const PATH = [[-1.12,.3],[-1.08,-.35],[-.92,-.86],[-.42,-1.24],[.25,-1.36],[.8,-1.08],[1.06,-.4],[1.1,.3]];
   const wild = n => { const s = Math.sin(n*91.7)*43758.5453; return s - Math.floor(s); };
   const hairs = Array.from({length:330}, (_, i) => {
     const a = Math.PI*(.98 + 1.04*wild(i + 1)), t = wild(i + 400), max = .62 + wild(i + 800)*.62;
     return {x:Math.cos(a)*(.68 + .17*t), y:-.12 + Math.sin(a)*(.44 + .46*t), t, max, len:max,
-      a:a + (wild(i + 1200) - .5)*.8 + .22, droop:1.1 + wild(i + 1600)*1.3, p:wild(i + 2000)*6.28,
+      a:a + (wild(i + 1200) - .5)*.8 + .22, droop:1.1 + wild(i + 1600)*1.3, p:wild(i + 2000)*6.28, mess:0, bed:0,
       tone:['#242119', '#3a2f25', '#5a4433', '#242119'][i % 4], points:[]};
   }).sort((a, b) => b.t - a.t);
-  let w, h, R, cx, cy, clock = 0, lastCut = 0, touring = false, wait = 1, along = 0, leg = 0, bits = [], finger = null, stopped = false, calm = 0, hold = 3;
+  let w, h, R, cx, cy, clock = 0, phase = 'wait', left = 1, along = 0, leg = 0, bits = [], finger = null, stopped = false, calm = 0;
   const blade = {x:1.3, y:.4};
   function size() {
     const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -179,8 +180,8 @@ if (cut) {
     R = Math.min(w*.25, h*.235); cx = w/2; cy = h*.6;
   }
   function bend(s) {
-    let x = s.x, y = s.y, a = s.a;
-    const seg = s.len/STEPS;
+    let x = s.x, y = s.y, a = s.a + s.mess;
+    const seg = s.len*(1 + Math.abs(s.mess)*.35)/STEPS;
     s.points = [[x, y]];
     for (let k = 1; k <= STEPS; k++) {
       a += Math.sin(Math.PI/2 - a)*seg*s.droop + Math.sin(clock*1.6 + s.p + k*.7)*.035;
@@ -195,11 +196,25 @@ if (cut) {
       if (Math.hypot(x - from.x - q*dx, y - from.y - q*dy) > .1 || s.len < .14) continue;
       if (bits.length < 160) bits.push({points:s.points.slice(k - 1).map(([a, b]) => [a - x, b - y]), x, y, vx:(Math.random() - .5)*.7, vy:-.3*Math.random(), r:0, spin:(Math.random() - .5)*4, tone:s.tone});
       s.len = Math.max(.12, s.len*(k - .5)/STEPS);
-      lastCut = clock;
       bend(s);
       break;
     }
   }
+  const AFTER = {wait:['cut'], cut:['rest', 1.5], rest:['wake', 1.7], wake:['dry'], dry:['done', 3.5], done:['grow', 4.5], grow:['cut']};
+  function enter(next, time = 0) {
+    phase = next; left = time; along = leg = 0;
+    const morning = next === 'wake' || next === 'dry' || next === 'done';
+    cut.classList.toggle('morning', morning);
+    hint.innerHTML = morning ? '<em lang="en">Good morning!</em>なでると、寝ぐせが直ります' : '<em lang="en">Cut it!</em>はさみを動かせます';
+    if (next === 'wake') for (const s of hairs) s.bed = Math.sin(s.x*6 + s.y*4 + 1)*1.45 + (s.p/6.28 - .5)*.7;
+    if (next === 'done') for (const s of hairs) s.bed = 0;
+  }
+  // Warm air: strands near the dryer fall back into the shape they were cut in.
+  function blow(from, to) {
+    const x = (from.x + to.x)/2, y = (from.y + to.y)/2;
+    for (const s of hairs) if (Math.hypot(s.x*1.15 - x, s.y*1.15 - y) < .5) s.bed = 0;
+  }
+  const use = (from, to) => cut.classList.contains('morning') ? blow(from, to) : snip(from, to);
   function tour(dt) {
     along += dt*1.15;
     for (;;) {
@@ -207,7 +222,7 @@ if (cut) {
       if (along < d) return {x:ax + (bx - ax)*along/d, y:ay + (by - ay)*along/d};
       along -= d;
       if (++leg < PATH.length - 1) continue;
-      leg = along = 0; touring = false; wait = 8.5;
+      enter(...AFTER[phase]);
       return {x:bx, y:by};
     }
   }
@@ -231,7 +246,7 @@ if (cut) {
     pen.lineWidth = .032;
     shape(CAPE, '#f5eaca'); shape(NECK, SKIN); shape(EARS, SKIN); shape(FACE, SKIN);
     const look = Math.hypot(blade.x, blade.y - .1) || 1, ex = blade.x/look*.045, ey = (blade.y - .1)/look*.045;
-    const blink = clock % 4.3 < .13;
+    const blink = clock % 4.3 < .13 || (phase === 'wake' && left > .6);
     for (const side of [-1, 1]) {
       pen.strokeStyle = INK;
       if (blink) trace([[side*.3 - .07, .16], [side*.3 + .07, .16]]);
@@ -262,36 +277,47 @@ if (cut) {
     if (stopped && finger == null) dt = 0;
     clock += dt;
     const from = {...blade};
-    let goal = {x:Math.min(1.42, w/2/R - .35), y:.2 + Math.sin(clock*2)*.04}, speed = 5;
-    if (finger) { goal = finger; speed = 24; touring = false; hold = 8; wait = 14; }
-    else if (touring) { goal = tour(dt); speed = 14; }
-    else if ((wait -= dt) <= 0) { touring = true; hold = 3; }
+    const morning = cut.classList.contains('morning');
+    let goal = morning ? {x:.95, y:.8 + Math.sin(clock*2)*.04} : {x:Math.min(1.42, w/2/R - .35), y:.2 + Math.sin(clock*2)*.04}, speed = 5;
+    if (finger) { goal = finger; speed = 24; }
+    else if (phase === 'cut' || phase === 'dry') { goal = tour(dt*(phase === 'dry' ? 1.35 : 1)); speed = 14; }
+    else if ((left -= dt) <= 0) enter(...AFTER[phase]);
     blade.x += (goal.x - blade.x)*Math.min(1, dt*speed);
     blade.y += (goal.y - blade.y)*Math.min(1, dt*speed);
-    const growing = !touring && !finger && clock - lastCut > hold;
-    let total = 0;
+    let total = 0, mess = 0;
     for (const s of hairs) {
-      if (growing) s.len = Math.min(s.max, s.len + dt*.2*s.max/.8);
+      if (phase === 'grow') s.len = Math.min(s.max, s.len + dt*.27*s.max/.8);
+      s.mess += (s.bed - s.mess)*Math.min(1, dt*7);
+      mess += Math.abs(s.mess);
       total += s.len/s.max;
       bend(s);
     }
-    calm += ((total/hairs.length < .62 ? 1 : 0) - calm)*Math.min(1, dt*3);
-    if (touring || finger) snip(from, blade);
+    calm += ((total/hairs.length < .62 && mess/hairs.length < .25 ? 1 : 0) - calm)*Math.min(1, dt*3);
+    if (finger || phase === 'cut' || phase === 'dry') use(from, blade);
     for (const b of bits) { b.vy += dt*3.2; b.x += b.vx*dt; b.y += b.vy*dt; b.r += b.spin*dt; }
     bits = bits.filter(b => b.y < 2.4);
     render();
-    const size = shear.clientWidth;
+    const size = shear.clientWidth, right = blade.x > 0;
     shear.style.transform = `translate3d(${cx + blade.x*R - size*.8}px,${cy + blade.y*R - size*.38}px,0)`;
+    dryer.style.transform = `translate3d(${cx + blade.x*R*1.25 - size*(right ? .1 : 1)}px,${cy + blade.y*R - size*.45}px,0) scaleX(${right ? -1 : 1})`;
   }
   const point = e => { const r = cut.getBoundingClientRect(); return {x:(e.clientX - r.left - cx)/R, y:(e.clientY - r.top - cy)/R}; };
-  cut.addEventListener('pointerdown', e => { if (e.isPrimary) { finger = point(e); cut.setPointerCapture(e.pointerId); } });
+  cut.addEventListener('pointerdown', e => { if (!e.isPrimary) return;
+    if (phase === 'rest') enter('grow'); // still holding the scissors
+    finger = point(e);
+    cut.setPointerCapture(e.pointerId);
+  });
   cut.addEventListener('pointermove', e => {
     if (!finger || !e.isPrimary) return;
     const next = point(e);
-    snip(finger, next); // cut the whole stroke, even when the finger outruns the scissors
+    use(finger, next); // cover the whole stroke, even when the finger outruns the scissors
     finger = next;
   });
-  for (const end of ['pointerup', 'pointercancel']) cut.addEventListener(end, () => finger = null);
+  for (const end of ['pointerup', 'pointercancel']) cut.addEventListener(end, () => {
+    if (!finger) return;
+    finger = null;
+    cut.classList.contains('morning') ? enter('done', 6) : enter('rest', 4);
+  });
   pause.onclick = () => playState(pause, stopped = !stopped);
   $('.keep').onclick = () => keep('mens', 'わたしが切りました。', false, (to, serif) => {
     to.fillStyle = INK; to.textAlign = 'center';

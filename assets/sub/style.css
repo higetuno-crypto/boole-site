@@ -30,7 +30,12 @@ svg.edge{position:absolute;left:0;bottom:calc(100% - 1px);width:100%;height:var(
 .mens-top .giant{margin:0}
 .cut{position:relative;height:clamp(350px,54svh,560px);margin-top:calc(-1 * clamp(100px,28vw,300px));touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;cursor:grab}
 .cut canvas{position:absolute;inset:0;width:100%;height:100%}
-.cut svg{position:absolute;left:0;top:0;width:clamp(84px,22vw,140px);color:var(--rust);will-change:transform;stroke-width:3.4}
+.cut svg{position:absolute;left:0;top:0;width:clamp(84px,22vw,140px);color:var(--rust);stroke-width:3.4;margin:0}
+.cut .shear,.cut .dryer{will-change:transform;transition:opacity .35s}
+.cut .dryer,.cut.morning .shear{opacity:0}
+.cut.morning .dryer{opacity:1}
+.cut .sun{left:var(--edge);top:auto;bottom:16%;width:clamp(64px,17vw,130px);opacity:0;transform:translateY(90px);transition:transform 1.3s cubic-bezier(.2,.8,.2,1),opacity .6s}
+.cut.morning .sun{opacity:1;transform:none}
 .cut .blade{animation-duration:.55s;animation-delay:0s;animation-name:chop}
 .cut .blade+.blade{animation-name:chop2}
 @keyframes chop{50%{transform:rotate(15deg)}}
