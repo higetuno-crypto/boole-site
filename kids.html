@@ -16,74 +16,173 @@
   <meta property="og:url" content="https://higetuno-crypto.github.io/boole-site/kids.html">
   <meta property="og:image" content="https://higetuno-crypto.github.io/boole-site/gallery/2.jpg">
   <link rel="stylesheet" href="./assets/v4/style.css?v=5">
-  <style>
-    main{max-width:720px!important;padding:32px 0 72px}
-    footer{padding-bottom:calc(100px + var(--base))}
-    h1{font:500 clamp(25px,7vw,38px)/1.5 var(--serif);margin:28px 0 16px;letter-spacing:.06em}
-    .lead{font-size:clamp(15px,4vw,17px);line-height:2.1}
-    main section{margin-top:56px}
-    h2{margin-bottom:16px}
-    h2 em{font-size:clamp(48px,11vw,80px)}
-    h3{font:600 15px/1.8 "Helvetica Neue",Arial,"Hiragino Sans",Meiryo,sans-serif;margin:28px 0 4px}
-    .facts>div{grid-template-columns:34% 1fr;font-size:14px;align-items:start}
-    .prices dt small{font-size:13px;display:block;line-height:1.8;margin-top:4px}
-    main p a{display:inline;border-bottom:1px solid}
-  </style>
+  <link rel="stylesheet" href="./assets/sub/style.css?v=1">
+  <script defer src="./assets/sub/motion.js?v=1"></script>
 </head>
-<body>
+<body class="kids" id="top">
+  <a class="skip" href="#main">本文へ移動</a>
+  <header>
+    <a class="logo" href="./about.html" aria-label="BOOLE 店舗情報へ"><svg class="brand" viewBox="0 0 532 112" aria-hidden="true" fill="currentColor" fill-rule="evenodd">
+<path d="M1 4H52C82 4 93 15 93 29Q93 49 62 53C88 54 100 65 100 80C100 97 84 108 54 108H1V105C14 104 16 103 16 93V19C16 9 14 8 1 7ZM39 52H47C64 52 69 43 69 29C69 14 63 7.5 48 7.5H39ZM39 55.5V95Q39 105 51 105C68 105 75 96 75 80C75 64 67 55.5 48 55.5Z"/>
+<path id="oval" d="M155 1C122 1 100 26 100 56S122 111 155 111S210 86 210 56S188 1 155 1ZM155 4.5C176 4.5 184 25 184 56S176 107.5 155 107.5S126 87 126 56S134 4.5 155 4.5Z"/>
+<use href="#oval" x="111"/>
+<path d="M322 4H379V7C364 8 361 9 361 20V94Q361 104 372 104H381C400 104 407 93 416 70H419L415 108H322V105C336 104 338 103 338 92V20C338 9 336 8 322 7Z"/>
+<path d="M422 4H520L522 36H519C513 16 504 8 486 8H461V53H469C485 53 490 47 493 31H496V80H493C490 63 485 57 469 57H461V94Q461 104 472 104H487C507 104 516 95 525 72H528L524 108H422V105C436 104 438 103 438 92V20C438 9 436 8 422 7Z"/>
+</svg></a>
+    <nav aria-label="サイト内"><a href="./about.html">サロン</a><a href="./about.html#services">料金</a><a href="./kusege.html">くせ毛・縮毛矯正</a><a href="./kids.html" aria-current="page">お子さま連れ</a><a href="./about.html#visit">アクセス</a></nav>
+    <button id="toggle" type="button" aria-controls="menu" aria-expanded="false">Menu<i></i></button>
+    <nav id="menu" aria-label="メニュー" hidden><a href="./about.html">サロン</a><a href="./about.html#services">料金</a><a href="./kusege.html">くせ毛・縮毛矯正</a><a href="./kids.html" aria-current="page">お子さま連れ</a><a href="./about.html#visit">アクセス</a></nav>
+  </header>
   <div class="actions">
-    <a href="tel:+81462444555" aria-label="電話する 046-244-4555"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M7 3H4a2 2 0 0 0-2 2c.6 9.2 7.8 16.4 17 17a2 2 0 0 0 2-2v-3l-5-2-2 2a16 16 0 0 1-7-7l2-2Z"/></svg>電話</a>
-    <a class="primary" href="https://beauty.hotpepper.jp/CSP/bt/reserve/?storeId=H000429621" target="_blank" rel="noopener">空席確認・ネット予約<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
-  </div>
-  <main class="wrap">
-    <a class="text-link" href="./about.html">← BOOLE 店舗情報へ</a>
-    <h1>お子さま連れの方へ</h1>
-    <p class="lead">子どもがいるから、美容院はあとまわし。そうしなくて大丈夫です。大和駅から徒歩3分の BOOLE（ブール）には、キッズスペースがあります。カットは20時まで受け付けているので、夕方からでもご来店いただけます。</p>
-
-    <section>
-      <h2><em lang="en">Kids space</em>キッズスペース</h2>
-      <dl class="facts">
-        <div><dt>お子さま連れ</dt><dd>同伴できます。ご家族でのご来店も歓迎です。</dd></div>
-        <div><dt>あるもの</dt><dd>おもちゃ、DVD、飲みもの、お湯</dd></div>
-        <div><dt>お子さまのカット</dt><dd>高校生以下 ¥2,860（税込）</dd></div>
-        <div><dt>担当</dt><dd>一人のスタイリストが、最初から仕上げまで担当します。</dd></div>
-      </dl>
-      <p class="note">料金は税込、2026年12月時点です。最新の料金は<a href="https://beauty.hotpepper.jp/slnH000429621/coupon/" target="_blank" rel="noopener">メニュー・料金のページ</a>でご確認ください。</p>
+        <a href="tel:+81462444555" aria-label="電話する 046-244-4555"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M7 3H4a2 2 0 0 0-2 2c.6 9.2 7.8 16.4 17 17a2 2 0 0 0 2-2v-3l-5-2-2 2a16 16 0 0 1-7-7l2-2Z"/></svg>電話</a>
+        <a class="primary" href="https://beauty.hotpepper.jp/CSP/bt/reserve/?storeId=H000429621" target="_blank" rel="noopener">空席確認・ネット予約<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+      </div>
+  <main id="main">
+    <div class="top kids-top">
+      <p class="giant" lang="en" aria-hidden="true" style="--vw:49vw;--max:560px">Kids</p>
+      <div class="rails" aria-hidden="true"><svg class="track" viewBox="0 0 1200 12" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M0 4Q300 2 600 4T1200 4M0 10Q300 8 600 10T1200 9"/></svg><svg class="train" viewBox="0 0 590 170" aria-hidden="true">
+  <g class="jolt b"><path class="body" d="M58 92C44 94 34 80 38 68C28 62 30 46 42 46C46 36 78 36 84 46C96 46 98 62 88 68C92 80 82 94 70 92Z"/><path d="M52 62v2M74 62v2M58 74Q63 79 69 74M61 69h5"/><path class="body" d="M10 92Q70 88 142 92L136 138Q74 142 17 138Z"/><path d="M30 104Q34 116 30 128M56 102Q59 116 56 130M84 102Q87 116 84 130M112 103Q115 116 112 129"/><path class="body" d="M98 90L96 56Q111 52 126 56L125 91"/><path d="M96 66Q111 62 126 66"/></g>
+  <g class="wheel"><circle class="body" cx="42" cy="146" r="15"/><path d="M30 146H54M42 134V158"/></g><g class="wheel"><circle class="body" cx="110" cy="146" r="15"/><path d="M98 146H122M110 134V158"/></g>
+  <path d="M141 126Q154 130 168 125"/>
+  <g class="jolt"><path d="M232 90C228 66 238 60 232 44"/><path class="body" d="M232 45C212 44 208 14 232 11C256 14 252 44 232 45Z"/><path d="M224 22Q220 27 222 32"/><path d="M262 92C262 72 254 66 260 52"/><path class="body" d="M260 53C244 52 241 28 260 25C279 28 276 52 260 53Z"/><path class="body" d="M168 92Q230 88 300 92L294 138Q232 142 175 138Z"/><path d="M208 106l5 9 10 1-8 7 3 10-10-6-9 6 3-10-8-7 10-1ZM250 106l5 9 10 1-8 7 3 10-10-6-9 6 3-10-8-7 10-1Z"/></g>
+  <g class="wheel"><circle class="body" cx="200" cy="146" r="15"/><path d="M188 146H212M200 134V158"/></g><g class="wheel"><circle class="body" cx="268" cy="146" r="15"/><path d="M256 146H280M268 134V158"/></g>
+  <path d="M299 126Q312 130 326 125"/>
+  <g class="jolt c"><path class="body" d="M328 132L331 48Q366 44 402 48L402 132Z"/><path class="body" d="M320 48Q366 34 414 47L412 38Q366 26 322 39Z"/><path class="body" d="M346 62Q366 59 386 62L386 90Q366 93 346 90Z"/><path class="body" d="M402 76Q460 70 528 78Q546 92 540 132L402 133Z"/><path d="M430 75Q426 104 431 132M514 77Q510 104 515 132"/><path class="body" d="M480 74L476 44Q492 40 510 44L506 76Z"/><path class="body" d="M470 45Q492 34 516 44L514 34Q492 26 471 35Z"/><path class="body" d="M446 74Q444 58 456 57Q468 58 466 74Z"/><path d="M540 98Q551 96 552 108Q551 118 541 117"/><path d="M541 132L574 150L540 151"/></g>
+  <g class="wheel"><circle class="body" cx="362" cy="142" r="20"/><path d="M345 142H379M362 125V159"/></g><g class="wheel"><circle class="body" cx="436" cy="146" r="15"/><path d="M424 146H448M436 134V158"/></g><g class="wheel"><circle class="body" cx="496" cy="146" r="15"/><path d="M484 146H508M496 134V158"/></g>
+  <path class="puff" d="M480 22c-10 2-14-10-4-13c0-9 14-9 15-1c10 0 9 14-1 14Z"/><path class="puff b" d="M474 20c-9 2-13-9-4-12c0-8 13-8 14-1c9 0 8 13-1 13Z"/><path class="puff c" d="M480 21c-9 2-13-9-4-12c0-8 13-8 14-1c9 0 8 13-1 13Z"/>
+</svg></div>
+      <button class="pause stage-pause" style="top:100%" type="button" aria-label="動きを停止"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2V14M11 2V14"/></svg></button>
+    </div>
+    <section class="lede">
+      <div class="wrap">
+        <div>
+          <h1>お子さま連れの方へ</h1>
+          <p class="headline"><span class="line">子どもと一緒に、</span><span class="line">美容院へ。</span></p>
+        </div>
+        <p class="copy">子どもがいるから、美容院はあとまわし。そうしなくて大丈夫です。大和駅から徒歩3分の BOOLE（ブール）には、キッズスペースがあります。カットは20時まで受け付けているので、夕方からでもご来店いただけます。</p>
+      </div>
     </section>
-
-    <section>
-      <h2><em lang="en">Evening</em>夜19時以降のご来店</h2>
-      <p>カットは20:00、カラーは19:30、パーマは19:00が最終受付です。19:00以降にご来店の場合は、当日の19:00までにお電話またはネットでご予約ください。</p>
+    <section class="board" aria-label="BOOLEの黒板。らくがきができます">
+      <img src="./assets/sub/board.webp" width="1240" height="725" alt="白いチョークで Welcome BOOLE と描かれた店内の黒板">
+      <div class="doodles" aria-hidden="true">
+        <svg class="draw" viewBox="0 0 120 120"><path d="M24 92H13Q8 92 9 84L11 72Q12 65 21 64L34 62L45 43Q48 38 55 38L74 39Q80 39 84 45L95 62Q110 64 111 74L112 86Q112 92 105 92H98M49 93H73"/><path d="M47 61L56 47H64V62ZM73 47L78 48L86 62H73Z"/><circle cx="36" cy="93" r="12"/><circle cx="86" cy="93" r="12"/></svg>
+        <svg class="draw" viewBox="0 0 120 120"><path d="M38 60C38 30 82 30 82 60S38 90 38 60Z"/><path d="M60 26L60 8M84 36L97 23M94 60H113M84 84L97 97M60 94V112M36 84L23 97M26 60H8M36 36L23 23"/><path d="M52 55v3M69 55v3M50 67Q60 76 71 67"/></svg>
+        <svg class="draw" viewBox="0 0 130 120"><path d="M8 88C28 90 30 62 44 50C52 42 60 44 66 40C64 20 74 8 90 12C108 14 116 24 110 34C102 38 94 36 86 38C90 56 92 70 82 84L84 104H72L70 90H52L50 104H38L38 90C28 94 14 96 8 88Z"/><path d="M94 21v3M100 31L108 30"/><path d="M42 50L38 40L50 45M54 43L53 32L63 40"/><path d="M84 58L96 62M83 66L94 72"/></svg>
+        <svg class="draw" viewBox="0 0 110 120"><path d="M54 50C40 30 58 18 62 40C76 22 92 38 70 50C94 54 86 76 67 62C70 86 48 84 56 62C36 76 26 54 54 50Z"/><path d="M61 68C58 86 62 98 58 114M59 98C44 100 38 90 36 82C50 80 58 88 59 98"/></svg>
+      </div>
+      <canvas aria-hidden="true"></canvas>
+      <div class="chalks">
+        <button class="start" type="button" aria-pressed="false">らくがきする</button>
+        <button class="tint" type="button" data-color="#fbf8ef" aria-pressed="true" aria-label="白いチョーク"><i style="--c:#fbf8ef"></i></button>
+        <button class="tint" type="button" data-color="#ffe08a" aria-pressed="false" aria-label="黄色いチョーク"><i style="--c:#ffe08a"></i></button>
+        <button class="tint" type="button" data-color="#ff9d85" aria-pressed="false" aria-label="赤いチョーク"><i style="--c:#ff9d85"></i></button>
+        <button class="tint wipe" type="button">けす</button>
+      </div>
     </section>
-
-    <section>
-      <h2><em lang="en">Before</em>ご来店の前に</h2>
-      <dl class="facts">
-        <div><dt>入口</dt><dd>お店は地下1階です。通りに面した階段を降りた先にあります。ベビーカーの方は、事前に<a href="tel:+81462444555" style="display:inline;border-bottom:1px solid">お電話</a>でご相談ください。</dd></div>
-        <div><dt>駐車場</dt><dd>ありません。</dd></div>
-      </dl>
+    <section class="band">
+      <div class="wrap split">
+        <div><h2><em lang="en">Kids space</em>キッズスペース</h2></div>
+        <div>
+          <dl class="facts">
+            <div><dt>お子さま連れ</dt><dd>同伴できます。<span class="together">ご家族でのご来店も歓迎です。</span></dd></div>
+            <div><dt>あるもの</dt><dd>おもちゃ、DVD、飲みもの、お湯</dd></div>
+            <div><dt>お子さまのカット</dt><dd>高校生以下 ¥2,860（税込）</dd></div>
+            <div><dt>担当</dt><dd>一人のスタイリストが、最初から仕上げまで担当します。</dd></div>
+          </dl>
+          <p class="note">料金は税込、2026年12月時点です。最新の料金は<a href="https://beauty.hotpepper.jp/slnH000429621/coupon/" target="_blank" rel="noopener">メニュー・料金のページ</a>でご確認ください。</p>
+        </div>
+      </div>
     </section>
-
-    <section>
-      <h2><em lang="en">Nearby</em>近くで遊べる場所</h2>
-      <p>やまと公園（プラストリーパーク・やまと）は、BOOLE と同じ大和市中央1丁目にあります。大和駅の近くには、図書館や屋内こども広場のある文化施設シリウスもあります。ご家族のひとりがカットしているあいだの遊び場にどうぞ。</p>
-      <p class="note">利用時間や料金は、<a href="https://yamato-bunka.jp/plaza/" target="_blank" rel="noopener">屋内こども広場の案内</a>でご確認ください。</p>
+    <section style="padding-bottom:clamp(20px,4vw,50px)" aria-label="店内の写真">
+      <div class="film"><div class="gallery">
+          <img src="./assets/sub/sofa.webp" width="830" height="940" loading="lazy" alt="黒いソファが並ぶ待合">
+          <img src="./assets/v4/salon.webp" width="1850" height="1388" loading="lazy" alt="黒板とスタイリングチェアが並ぶBOOLEの店内">
+          <img src="./assets/v4/mirror.webp" width="780" height="1387" loading="lazy" alt="アーチ型の鏡に映る店内">
+          <img src="./assets/v4/chair.webp" width="850" height="913" loading="lazy" alt="鋲のついた黒い革のスタイリングチェア">
+      </div></div>
+      <div class="wrap filmbar"><button class="pause" type="button" aria-label="動きを停止"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2V14M11 2V14"/></svg></button></div>
     </section>
-
-    <section>
-      <h2><em lang="en">Visit</em>店舗情報</h2>
-      <dl class="facts">
-        <div><dt>店名</dt><dd>Hair Salon BOOLE（ヘアサロン ブール）</dd></div>
-        <div><dt>住所</dt><dd>〒242-0021 神奈川県大和市中央 1-4-17 第22アルカディアビル B1F</dd></div>
-        <div><dt>アクセス</dt><dd>小田急江ノ島線・相鉄本線「大和駅」から徒歩3分</dd></div>
-        <div><dt>営業時間</dt><dd>9:00〜21:00（最終受付：カット 20:00、カラー 19:30、パーマ 19:00）</dd></div>
-        <div><dt>定休日</dt><dd>毎週水曜日、第2・第4月曜日</dd></div>
-      </dl>
-      <a class="more" href="./about.html">駅からの道順・営業案内を見る</a>
+    <section class="band ink-bg"><svg class="dog moon draw" viewBox="0 0 92 96" aria-hidden="true"><path d="M52 10C22 14 10 42 24 64C36 84 62 86 78 68C54 70 38 42 52 10Z"/><path class="twinkle" d="M74 14l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"/><path d="M84 46v8M80 50h8"/></svg>
+      <div class="wrap">
+        <h2><em lang="en">Evening</em>夜19時以降のご来店</h2>
+        <div class="night">
+          <svg class="dial" viewBox="0 0 200 200" role="img" aria-label="20時を指す時計"><circle cx="100" cy="100" r="97"/><circle cx="100" cy="100" r="92"/><path d="M100.0 14.0L100.0 30.0"/><path d="M143.0 25.5L137.0 35.9"/><path d="M174.5 57.0L164.1 63.0"/><path d="M186.0 100.0L170.0 100.0"/><path d="M174.5 143.0L164.1 137.0"/><path d="M143.0 174.5L137.0 164.1"/><path d="M100.0 186.0L100.0 170.0"/><path d="M57.0 174.5L63.0 164.1"/><path d="M25.5 143.0L35.9 137.0"/><path d="M14.0 100.0L30.0 100.0"/><path d="M25.5 57.0L35.9 63.0"/><path d="M57.0 25.5L63.0 35.9"/><path class="hour" style="--to:240deg" d="M100 108V54"/><path class="minute" style="--to:0deg" d="M100 112V30"/><circle cx="100" cy="100" r="4" style="fill:var(--rust);stroke:var(--rust)"/></svg>
+          <div>
+            <dl class="last">
+              <div><dt>パーマの最終受付</dt><dd>19:00</dd></div>
+              <div><dt>カラーの最終受付</dt><dd>19:30</dd></div>
+              <div><dt>カットの最終受付</dt><dd>20:00</dd></div>
+            </dl>
+            <p class="note">19:00以降にご来店の場合は、当日の19:00までにお電話またはネットでご予約ください。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="band">
+      <div class="wrap split">
+        <div>
+          <h2><em lang="en">Before</em>ご来店の前に</h2>
+          <div class="entrance photo"><img src="./assets/v4/entrance.webp" loading="lazy" alt="受付と奥に見える入口の階段"><svg class="draw" viewBox="0 0 166 100" aria-hidden="true"><path d="M161 85C170 21 133 8 115 28C94 53 159 60 123 23C89 -10 45 8 7 85M9 52Q9 71 5 88Q19 77 36 75"/></svg></div>
+        </div>
+        <div style="align-self:end">
+          <dl class="facts">
+            <div><dt>入口</dt><dd>お店は地下1階です。通りに面した階段を降りた先にあります。</dd></div>
+            <div><dt>ベビーカー</dt><dd>階段があるため、事前に<a href="tel:+81462444555">お電話</a>でご相談ください。</dd></div>
+            <div><dt>駐車場</dt><dd>ありません。</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+    <section class="band sun-bg"><svg class="edge" style="--bg:var(--sun);--edge-h:38px" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60V30 C52 10.0 98 10.0 150 30 C202 50.0 248 50.0 300 30 C352 10.0 398 10.0 450 30 C502 50.0 548 50.0 600 30 C652 10.0 698 10.0 750 30 C802 50.0 848 50.0 900 30 C952 10.0 998 10.0 1050 30 C1102 50.0 1148 50.0 1200 30V60Z"/></svg>
+      <div class="wrap">
+        <h2><em lang="en">Nearby</em>近くで遊べる場所</h2>
+        <svg class="park draw" viewBox="0 0 420 190" aria-hidden="true">
+          <g class="cloud"><path d="M46 52C32 54 28 36 42 34C42 18 66 14 72 28C88 20 100 38 90 50C78 54 60 52 46 52Z"/></g>
+          <g class="cloud" style="animation-delay:-4s"><path d="M318 36C308 38 304 24 315 22C316 10 334 8 338 19C350 14 358 28 350 36C340 38 330 37 318 36Z"/></g>
+          <path d="M4 172Q110 164 210 170T416 168"/>
+          <path d="M64 168V92M96 168V92M58 94Q80 88 103 93M64 110H96M64 126H96M64 142H96M64 157H96"/><path d="M97 94C128 98 132 158 172 164M97 106C122 112 126 166 166 170"/><path d="M58 92L80 66L104 92"/>
+          <path d="M196 168L214 44M284 168L266 44M206 45Q240 41 274 45"/>
+          <g class="swing"><path d="M228 45L228 128M246 45L246 128M222 129Q237 133 252 129"/></g>
+          <path d="M358 168C361 146 354 130 358 112M358 142Q368 134 374 122"/><path d="M358 114C330 122 316 98 332 84C324 62 350 50 364 62C382 52 404 72 392 90C402 108 380 124 358 114Z"/><path d="M344 80Q348 74 354 76M370 92Q378 90 380 84"/>
+        </svg>
+        <p class="rise" style="margin:34px auto 0;max-width:40em">やまと公園（プラストリーパーク・やまと）は、BOOLE と同じ大和市中央1丁目にあります。大和駅の近くには、図書館や屋内こども広場のある文化施設シリウスもあります。ご家族のひとりがカットしているあいだの遊び場にどうぞ。</p>
+        <p class="note" style="margin-inline:auto;max-width:46em">利用時間や料金は、<a href="https://yamato-bunka.jp/plaza/" target="_blank" rel="noopener">屋内こども広場の案内</a>でご確認ください。</p>
+      </div>
+    </section>
+    <section class="band ink-bg" id="visit-info">
+      <div class="wrap split">
+        <div><h2><em lang="en">Visit</em>店舗情報</h2></div>
+        <div>
+          <dl class="facts">
+            <div><dt>店名</dt><dd>Hair Salon BOOLE<br>（ヘアサロン ブール）</dd></div>
+            <div><dt>住所</dt><dd>〒242-0021<br>神奈川県大和市中央 1-4-17<br>第22アルカディアビル B1F</dd></div>
+            <div><dt>アクセス</dt><dd>小田急江ノ島線・相鉄本線<br>「大和駅」から徒歩3分</dd></div>
+            <div><dt>営業時間</dt><dd>9:00〜21:00</dd></div>
+            <div><dt>最終受付</dt><dd class="times"><span>カット 20:00</span><span>カラー 19:30</span><span>パーマ 19:00</span></dd></div>
+            <div><dt>定休日</dt><dd>毎週水曜日、<bdi class="together">第2・第4月曜日</bdi></dd></div>
+            <div><dt>電話</dt><dd><a class="contact" href="tel:+81462444555">046-244-4555</a></dd></div>
+          </dl>
+          <a class="more" href="./about.html#visit">駅からの道順を見る</a>
+          <a class="more" style="margin-top:12px" href="./kusege.html">くせ毛・縮毛矯正のご案内</a>
+        </div>
+      </div>
     </section>
   </main>
   <footer>
-    <div class="wrap"><a class="text-link" href="./privacy.html">プライバシーポリシー</a></div>
+    <div class="wrap">
+      <div class="footline"><a href="./" aria-label="BOOLE 3Dトップへ"><svg class="brand" viewBox="0 0 532 112" aria-hidden="true" fill="currentColor" fill-rule="evenodd">
+<path d="M1 4H52C82 4 93 15 93 29Q93 49 62 53C88 54 100 65 100 80C100 97 84 108 54 108H1V105C14 104 16 103 16 93V19C16 9 14 8 1 7ZM39 52H47C64 52 69 43 69 29C69 14 63 7.5 48 7.5H39ZM39 55.5V95Q39 105 51 105C68 105 75 96 75 80C75 64 67 55.5 48 55.5Z"/>
+<path id="oval3" d="M155 1C122 1 100 26 100 56S122 111 155 111S210 86 210 56S188 1 155 1ZM155 4.5C176 4.5 184 25 184 56S176 107.5 155 107.5S126 87 126 56S134 4.5 155 4.5Z"/>
+<use href="#oval3" x="111"/>
+<path d="M322 4H379V7C364 8 361 9 361 20V94Q361 104 372 104H381C400 104 407 93 416 70H419L415 108H322V105C336 104 338 103 338 92V20C338 9 336 8 322 7Z"/>
+<path d="M422 4H520L522 36H519C513 16 504 8 486 8H461V53H469C485 53 490 47 493 31H496V80H493C490 63 485 57 469 57H461V94Q461 104 472 104H487C507 104 516 95 525 72H528L524 108H422V105C436 104 438 103 438 92V20C438 9 436 8 422 7Z"/>
+</svg></a>
+      <a class="text-link" href="#top">ページの先頭へ ↑</a></div>
+      <p>このサイトでは、利用状況の把握のために Google アナリティクスを使用しています。Cookie を通じて匿名の利用データが Google に送信されます。</p>
+      <a class="text-link" href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener">Google によるデータの利用について<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+      <div><a class="text-link" href="./privacy.html">プライバシーポリシー</a></div>
+    <small>© 2026 Hair Salon BOOLE, Yamato</small>
+    </div>
   </footer>
 </body>
 </html>
