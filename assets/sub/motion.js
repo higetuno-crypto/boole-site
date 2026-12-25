@@ -156,183 +156,215 @@ async function keep(name, line, dark, paint) {
   setTimeout(() => URL.revokeObjectURL(link.href), 4000);
 }
 
-// Haircut: scissors tidy the wild hair, the next morning brings bed hair, and one pass of the dryer fixes it.
-// The visitor can take over the scissors or the dryer at any point.
-// Everything is measured in head sizes (R = 1), centred on the face.
-const cut = $('.cut');
-if (cut) {
-  const canvas = $('canvas', cut), pen = canvas.getContext('2d'), shear = $('.shear', cut), dryer = $('.dryer', cut), hint = $('.hint span'), pause = $('.stage-pause');
-  const STEPS = 9, INK = '#242119', SKIN = '#faf7ef', RED = '#ed512c';
-  const PATH = [[-1.12,.3],[-1.08,-.35],[-.92,-.86],[-.42,-1.24],[.25,-1.36],[.8,-1.08],[1.06,-.4],[1.1,.3]];
+// Morning groom: one stroke lays bed hair into a finished cut, and the title shows how long it took.
+// Everything is measured in head sizes (R = 1). The man looks left.
+const groom = $('.groom');
+if (groom) {
+  const canvas = $('canvas', groom), pen = canvas.getContext('2d'), comb = $('.comb', groom), title = $('.mens-top .giant'), hint = $('.hint span'), pause = $('.stage-pause');
+  const picks = [...document.querySelectorAll('.looks button')], save = $('.keep');
+  const INK = '#242119', PAPER = '#faf7ef', SUN = '#f5eaca', RED = '#ed512c', NAME = title.textContent;
+  const mix = (a, b, t) => a + (b - a)*t, clamp = (n, a = 0, b = 1) => Math.max(a, Math.min(b, n));
   const wild = n => { const s = Math.sin(n*91.7)*43758.5453; return s - Math.floor(s); };
-  const hairs = Array.from({length:330}, (_, i) => {
-    const a = Math.PI*(.98 + 1.04*wild(i + 1)), t = wild(i + 400), max = .62 + wild(i + 800)*.62;
-    return {x:Math.cos(a)*(.68 + .17*t), y:-.12 + Math.sin(a)*(.44 + .46*t), t, max, len:max,
-      a:a + (wild(i + 1200) - .5)*.8 + .22, droop:1.1 + wild(i + 1600)*1.3, p:wild(i + 2000)*6.28, mess:0, bed:0,
-      tone:['#242119', '#3a2f25', '#5a4433', '#242119'][i % 4], points:[]};
-  }).sort((a, b) => b.t - a.t);
-  let w, h, R, cx, cy, clock = 0, phase = 'wait', left = 1, along = 0, leg = 0, bits = [], finger = null, stopped = false, calm = 0;
-  const blade = {x:1.3, y:.4};
+  const scalp = (u, out = 1) => { const t = Math.PI*mix(1.13, 1.97, u); return [.05 + .8*out*Math.cos(t), -.1 + .82*out*Math.sin(t)]; };
+  const along = u => { const t = Math.PI*mix(1.13, 1.97, u); return Math.atan2(.82*Math.cos(t), -.8*Math.sin(t)); };
+  // Each look: direction, length and bend of a lock at u (forehead to back) and v (top to side).
+  const LOOKS = [
+    (u, v) => [mix(mix(-1.95, -.75, u), mix(-.75, .55, u), v), mix(mix(.46, .27, u), .4, v), mix(.35, .55, v)],
+    (u, v) => [mix(along(u) - .42*(1 - u), mix(-.25, .75, u), v), mix(mix(.7, .4, u), mix(.62, .34, u), v), mix(1.25, .35, v)],
+    (u, v) => u < .62 ? [mix(mix(-3.5, -2.85, u/.62), mix(-3.95, -3.6, u/.62), v), mix(mix(.34, .66, u/.62), mix(.26, .4, u/.62), v), mix(-1.25, -.75, v)] : [mix(mix(-.35, 1.25, (u - .62)/.38), mix(.9, 1.2, u), v), mix(.46, .32, v), .75]
+  ];
+  const locks = [];
+  for (const [row, v] of [1, .76, .52, .27, 0].entries()) for (let i = 0; i < 25; i++) {
+    const n = row*40 + i, u = clamp((i + .5 + (wild(n + 7) - .5)*.8)/25), [x, y] = scalp(u, .97), low = [mix(-.5, .74, u), -.17 - .1*Math.sin(u*3.14)];
+    locks.push({u, v, x:mix(x, low[0], v*.92), y:mix(y, low[1], v*.92), wide:.05 + wild(n + 300)*.028, odd:wild(n + 600) - .5, long:.88 + wild(n + 900)*.24,
+      bed:Math.sin(u*9 + v*2.3 + 1)*1.25 + (wild(n + 1200) - .5)*.6, messy:1, turn:0, spin:0, look:null, line:[]});
+  }
+  let w, h, R, cx, cy, clock = 0, look = 0, chosen = false, phase = 'bed', left = 1.3, stroke = 0, day = 0, calm = 0, finger = null, stopped = false, began = 0, took = null, best = Infinity;
+  const hand = {x:-1.3, y:-.6, a:0};
   function size() {
     const dpr = Math.min(devicePixelRatio || 1, 2);
-    w = cut.clientWidth; h = cut.clientHeight;
+    w = groom.clientWidth; h = groom.clientHeight;
     canvas.width = w*dpr; canvas.height = h*dpr;
-    R = Math.min(w*.25, h*.235); cx = w/2; cy = h*.6;
+    R = Math.min(w*.36, h*.31); cx = w/2 + R*.06; cy = h - R*1.72;
   }
-  function bend(s) {
-    let x = s.x, y = s.y, a = s.a + s.mess;
-    const seg = s.len*(1 + Math.abs(s.mess)*.35)/STEPS;
-    s.points = [[x, y]];
-    for (let k = 1; k <= STEPS; k++) {
-      a += Math.sin(Math.PI/2 - a)*seg*s.droop + Math.sin(clock*1.6 + s.p + k*.7)*.035;
-      x += Math.cos(a)*seg; y += Math.sin(a)*seg;
-      s.points.push([x, y]);
-    }
+  const say = html => { if (hint.innerHTML !== html) hint.innerHTML = html; };
+  function wake() {
+    phase = 'bed'; left = 2.2; stroke = 0; took = null; began = 0;
+    title.textContent = NAME;
+    say('<em lang="en">Good morning!</em>髪をなでてみてください');
+    for (const s of locks) { s.messy = 1; s.spin += s.bed*6; }
   }
-  function snip(from, to) {
-    const dx = to.x - from.x, dy = to.y - from.y, long = dx*dx + dy*dy || 1e-6;
-    for (const s of hairs) for (let k = 1; k <= STEPS; k++) {
-      const [x, y] = s.points[k], q = Math.max(0, Math.min(1, ((x - from.x)*dx + (y - from.y)*dy)/long));
-      if (Math.hypot(x - from.x - q*dx, y - from.y - q*dy) > .1 || s.len < .14) continue;
-      if (bits.length < 160) bits.push({points:s.points.slice(k - 1).map(([a, b]) => [a - x, b - y]), x, y, vx:(Math.random() - .5)*.7, vy:-.3*Math.random(), r:0, spin:(Math.random() - .5)*4, tone:s.tone});
-      s.len = Math.max(.12, s.len*(k - .5)/STEPS);
-      bend(s);
-      break;
-    }
+  function done() {
+    phase = 'done'; left = took ? 6 : 3.2;
+    for (const s of locks) s.messy = 0;
+    if (took) title.innerHTML = `${took}<small>秒</small>`;
+    const record = took && best < Infinity && +took < best;
+    if (took) best = Math.min(best, took);
+    say(`<em lang="en">All set!</em>${!took ? 'これで、朝のセット完了' : record ? '自己ベスト更新！' : took + '秒で、朝のセット完了'}`);
   }
-  const AFTER = {wait:['cut'], cut:['rest', 1.5], rest:['wake', 1.7], wake:['dry'], dry:['done', 3.5], done:['grow', 4.5], grow:['cut']};
-  function enter(next, time = 0) {
-    phase = next; left = time; along = leg = 0;
-    const morning = next === 'wake' || next === 'dry' || next === 'done';
-    cut.classList.toggle('morning', morning);
-    hint.innerHTML = morning ? '<em lang="en">Good morning!</em>なでると、寝ぐせが直ります' : '<em lang="en">Cut it!</em>はさみを動かせます';
-    if (next === 'wake') for (const s of hairs) s.bed = Math.sin(s.x*6 + s.y*4 + 1)*1.45 + (s.p/6.28 - .5)*.7;
-    if (next === 'done') for (const s of hairs) s.bed = 0;
+  function pick(n) {
+    look = n;
+    picks.forEach((b, i) => b.setAttribute('aria-pressed', String(i === n)));
   }
-  // Warm air: strands near the dryer fall back into the shape they were cut in.
-  function blow(from, to) {
-    const x = (from.x + to.x)/2, y = (from.y + to.y)/2;
-    for (const s of hairs) if (Math.hypot(s.x*1.15 - x, s.y*1.15 - y) < .5) s.bed = 0;
-  }
-  const use = (from, to) => cut.classList.contains('morning') ? blow(from, to) : snip(from, to);
-  function tour(dt) {
-    along += dt*1.15;
-    for (;;) {
-      const [ax, ay] = PATH[leg], [bx, by] = PATH[leg + 1], d = Math.hypot(bx - ax, by - ay);
-      if (along < d) return {x:ax + (bx - ax)*along/d, y:ay + (by - ay)*along/d};
-      along -= d;
-      if (++leg < PATH.length - 1) continue;
-      enter(...AFTER[phase]);
-      return {x:bx, y:by};
-    }
-  }
-  const trace = (points, close) => {
-    pen.beginPath();
-    points.forEach(([x, y], i) => i ? pen.lineTo(x, y) : pen.moveTo(x, y));
-    if (close) pen.closePath();
-    pen.stroke();
+  // Where the hand is along the scalp (0 forehead, 1 back), or null when it is off the head.
+  const column = p => {
+    const x = (p.x - .05)/.8, y = (p.y + .1)/.82, far = Math.hypot(x, y);
+    if (far < .15 || far > 2) return null;
+    const t = Math.atan2(y, x)/Math.PI;
+    return ((t < .5 ? t + 2 : t) - 1.13)/.84;
   };
-  const shape = (path, fill, stroke = INK) => {
-    if (fill) { pen.fillStyle = fill; pen.fill(path); }
-    if (stroke) { pen.strokeStyle = stroke; pen.stroke(path); }
-  };
-  const CAPE = new Path2D('M-.3 .98C-.42 1.1 -.9 1.14 -1.22 1.42C-1.4 1.6 -1.46 1.9 -1.5 2.6H1.5C1.46 1.9 1.4 1.6 1.22 1.42C.9 1.14 .42 1.1 .3 .98Q0 1.22 -.3 .98Z');
-  const NECK = new Path2D('M-.32 .7V1.02Q0 1.24 .32 1.02V.7Z');
-  const FACE = new Path2D('M-.8 -.2C-.82 .3 -.72 .62 -.42 .86C-.2 1.03 .2 1.03 .42 .86C.72 .62 .82 .3 .8 -.2C.76 -.9 -.76 -.9 -.8 -.2Z');
-  const EARS = new Path2D('M-.79 .02C-.98 -.1 -1.02 .32 -.76 .34M.79 .02C.98 -.1 1.02 .32 .76 .34');
-  const CAP = new Path2D('M-.85 -.02C-.92 -.75 -.5 -1.03 0 -1.03S.92 -.75 .85 -.02C.8 -.1 .74 -.2 .7 -.3C.5 -.5 .3 -.55 0 -.53S-.5 -.5 -.7 -.3C-.74 -.2 -.8 -.1 -.85 -.02Z');
-  function portrait() {
+  // A passing hand pushes the hair it touches and settles the whole column under it.
+  function brush(from, to, reach) {
+    const dx = to.x - from.x, dy = to.y - from.y, long = dx*dx + dy*dy;
+    if (long < 1e-6) return;
+    const a = column(from), b = column(to);
+    if (a != null && b != null && Math.abs(a - b) < .8) for (const s of locks) if (s.u > Math.min(a, b) - .1 && s.u < Math.max(a, b) + .1) s.messy = 0;
+    for (const s of locks) {
+      const [mx, my] = s.line[3] || [s.x, s.y], q = clamp(((mx - from.x)*dx + (my - from.y)*dy)/long);
+      const near = 1 - Math.hypot(mx - from.x - q*dx, my - from.y - q*dy)/reach;
+      if (near <= 0) continue;
+      const a = s.now + s.turn;
+      s.spin = clamp(s.spin + (Math.cos(a)*dy - Math.sin(a)*dx)*near*34, -16, 16);
+    }
+    if (phase === 'bed' && locks.filter(s => s.messy).length < locks.length*.14) {
+      if (finger && began) { const t = Math.max(.1, clock - began); took = t < 10 ? t.toFixed(1) : String(Math.min(99, Math.round(t))); }
+      done();
+    }
+  }
+  function lock(s) {
+    let x = s.x, y = s.y, a = s.now + s.turn + s.odd*.16 + Math.sin(clock*1.3 + s.u*5)*.018;
+    const N = 7, seg = s.size/N, one = [], two = [];
+    s.line = [];
+    for (let k = 0; k <= N; k++) {
+      const t = k/N, half = s.wide*Math.pow(Math.sin(Math.PI*(.2 + .8*t)), .8), nx = -Math.sin(a)*half, ny = Math.cos(a)*half;
+      s.line.push([x, y]); one.push([x + nx, y + ny]); two.unshift([x - nx, y - ny]);
+      a += s.curl/N; x += Math.cos(a)*seg; y += Math.sin(a)*seg;
+    }
+    const edge = [...one, ...two.slice(1)], path = s.path = new Path2D();
+    path.moveTo(...edge[0]);
+    for (let i = 1; i < edge.length - 1; i++) path.quadraticCurveTo(...edge[i], (edge[i][0] + edge[i + 1][0])/2, (edge[i][1] + edge[i + 1][1])/2);
+    path.lineTo(...edge.at(-1));
+  }
+  const FACE = new Path2D('M-.69 -.42C-.76 -.3 -.785 -.17 -.785 -.04C-.785 .04 -.75 .08 -.76 .14C-.79 .25 -.9 .37 -.93 .45C-.94 .5 -.87 .52 -.81 .53C-.8 .56 -.83 .59 -.845 .63C-.85 .67 -.81 .685 -.79 .69C-.82 .71 -.83 .74 -.82 .77C-.81 .81 -.76 .81 -.76 .85C-.76 .89 -.8 .93 -.79 1C-.78 1.09 -.68 1.13 -.58 1.12C-.42 1.1 -.3 1.04 -.2 .98L-.2 1.62H.6V.75C.76 .5 .86 .2 .85 -.1C.8 -.7 .3 -.9 0 -.9S-.6 -.7 -.69 -.42Z');
+  const LINE = new Path2D('M-.69 -.42C-.76 -.3 -.785 -.17 -.785 -.04C-.785 .04 -.75 .08 -.76 .14C-.79 .25 -.9 .37 -.93 .45C-.94 .5 -.87 .52 -.81 .53C-.8 .56 -.83 .59 -.845 .63C-.85 .67 -.81 .685 -.79 .69C-.82 .71 -.83 .74 -.82 .77C-.81 .81 -.76 .81 -.76 .85C-.76 .89 -.8 .93 -.79 1C-.78 1.09 -.68 1.13 -.58 1.12C-.36 1.1 -.06 .98 .1 .7M-.24 1.01C-.2 1.14 -.2 1.24 -.23 1.36M.85 -.05C.86 .25 .76 .5 .62 .72C.57 .86 .57 1 .6 1.18');
+  const EAR = new Path2D('M.1 .22C.08 .06 .3 .02 .33 .18C.35 .32 .25 .36 .24 .45C.23 .56 .12 .56 .11 .44M.17 .2C.2 .13 .28 .17 .25 .25C.23 .3 .19 .3 .19 .36');
+  const FADE = new Path2D('M-.56 -.2C-.5 -.06 -.38 -.02 -.3 .06C-.24 .14 -.25 .34 -.22 .46L-.04 .44C-.05 .3 0 .14 .1 .06C.2 0 .36 .02 .4 .16C.42 .3 .36 .44 .36 .56C.4 .7 .52 .78 .6 .75C.76 .5 .86 .2 .85 -.1L.8 -.4Z');
+  const CAP = new Path2D('M-.67 -.42C-.6 -.72 -.3 -.91 .05 -.91S.82 -.6 .85 -.1C.6 -.02 .3 -.1 .05 -.1S-.4 -.1 -.56 -.18C-.6 -.26 -.63 -.34 -.67 -.42Z');
+  const SHIRT = new Path2D('M-1.7 2.4C-1.66 1.9 -1.5 1.66 -1.1 1.55C-.8 1.47 -.5 1.44 -.33 1.3L.62 1.1C.8 1.36 1 1.44 1.24 1.52C1.6 1.64 1.72 1.9 1.76 2.4Z');
+  const COLLAR = new Path2D('M-.3 1.3C-.1 1.42 .3 1.36 .62 1.08C.7 1.16 .76 1.26 .78 1.38C.5 1.6 .16 1.7 -.12 1.72L-.3 1.3ZM-.3 1.3L-.42 1.64L-.12 1.72M-.28 1.7C-.3 1.9 -.3 2.1 -.28 2.4');
+  function render(pen, scale, x, y) {
+    pen.setTransform(scale, 0, 0, scale, x, y);
     pen.lineCap = pen.lineJoin = 'round';
-    pen.lineWidth = .032;
-    shape(CAPE, '#f5eaca'); shape(NECK, SKIN); shape(EARS, SKIN); shape(FACE, SKIN);
-    const look = Math.hypot(blade.x, blade.y - .1) || 1, ex = blade.x/look*.045, ey = (blade.y - .1)/look*.045;
-    const blink = clock % 4.3 < .13 || (phase === 'wake' && left > .6);
-    for (const side of [-1, 1]) {
-      pen.strokeStyle = INK;
-      if (blink) trace([[side*.3 - .07, .16], [side*.3 + .07, .16]]);
-      else { pen.beginPath(); pen.arc(side*.3 + ex, .14 + ey, .052, 0, 7); pen.fillStyle = INK; pen.fill(); }
-      pen.lineWidth = .06;
-      trace([[side*.44, -.05 - calm*.03], [side*.3, -.1 - calm*.05], [side*.17, -.06 - calm*.04 + (1 - calm)*.03]]);
-      pen.lineWidth = .032;
-      pen.beginPath(); pen.arc(side*.5, .42, .1, 0, 7); pen.globalAlpha = calm*.5; pen.fillStyle = RED; pen.fill(); pen.globalAlpha = 1;
+    pen.fillStyle = SUN;
+    pen.beginPath(); pen.arc(.02, mix(1.7, .1, day), 1.25, 0, 7); pen.fill();
+    if (calm > .02) {
+      pen.strokeStyle = RED; pen.lineWidth = .024;
+      pen.beginPath();
+      for (let i = 0; i < 13; i++) {
+        const a = -Math.PI*mix(.14, .86, i/12), reach = 1.33 + .13*calm*(1 + .25*Math.sin(clock*4 + i*2));
+        pen.moveTo(.02 + Math.cos(a)*1.33, .1 + Math.sin(a)*1.33); pen.lineTo(.02 + Math.cos(a)*reach, .1 + Math.sin(a)*reach);
+      }
+      pen.stroke();
     }
-    trace([[.02, .2], [.08, .4], [-.02, .42]]);
-    pen.beginPath(); pen.moveTo(-.19, .62); pen.quadraticCurveTo(0, .58 + calm*.24, .19, .62 - calm*.02); pen.stroke();
-    shape(CAP, INK, null);
-    for (const s of hairs) { pen.strokeStyle = s.tone; pen.lineWidth = .026; trace(s.points); }
-  }
-  function render() {
-    const dpr = canvas.width/w;
-    pen.setTransform(1, 0, 0, 1, 0, 0);
-    pen.clearRect(0, 0, canvas.width, canvas.height);
-    pen.setTransform(R*dpr, 0, 0, R*dpr, cx*dpr, cy*dpr);
-    portrait();
-    for (const b of bits) {
-      pen.save(); pen.translate(b.x, b.y); pen.rotate(b.r);
-      pen.strokeStyle = b.tone; pen.lineWidth = .026; trace(b.points);
-      pen.restore();
-    }
+    // A pale rim keeps the hair clear of the title behind it.
+    pen.strokeStyle = PAPER; pen.lineWidth = .055;
+    for (const s of locks) { lock(s); pen.stroke(s.path); }
+    pen.strokeStyle = INK; pen.lineWidth = .026;
+    pen.fillStyle = PAPER; pen.fill(FACE);
+    const shade = pen.createLinearGradient(0, -.14, 0, .5);
+    shade.addColorStop(0, INK); shade.addColorStop(.35, '#242119b0'); shade.addColorStop(1, '#24211900');
+    pen.fillStyle = shade; pen.fill(FADE);
+    pen.stroke(LINE);
+    pen.fillStyle = PAPER; pen.fill(EAR); pen.stroke(EAR);
+    pen.fillStyle = '#fffefa'; pen.fill(SHIRT); pen.stroke(SHIRT); pen.fill(COLLAR); pen.stroke(COLLAR);
+    // Eye, brow and mouth: half asleep before, awake after.
+    const open = clock % 4.6 < .12 ? 0 : mix(.35, 1, calm);
+    pen.beginPath(); pen.moveTo(-.7, .17); pen.quadraticCurveTo(-.62, .17 - .1*open, -.49, .17); pen.stroke();
+    pen.beginPath(); pen.ellipse(-.635, .175, .028, .055*open, 0, 0, 7); pen.fillStyle = INK; pen.fill();
+    pen.lineWidth = .05;
+    pen.beginPath(); pen.moveTo(-.735, .015 - calm*.02); pen.quadraticCurveTo(-.62, -.05 - calm*.03, -.42, .01); pen.stroke();
+    pen.lineWidth = .026;
+    pen.beginPath(); pen.moveTo(-.79, .69); pen.quadraticCurveTo(-.7, .7, -.64, .69 - calm*.05); pen.stroke();
+    pen.globalAlpha = calm*.28; pen.fillStyle = RED; pen.beginPath(); pen.arc(-.42, .5, .085, 0, 7); pen.fill(); pen.globalAlpha = 1;
+    pen.fillStyle = INK; pen.fill(CAP);
+    for (const s of locks) pen.fill(s.path);
+    // Thin gleams along every other lock show which way the hair flows.
+    pen.strokeStyle = PAPER; pen.lineWidth = .0105;
+    pen.beginPath();
+    for (let n = 0; n < locks.length; n += 2) if (locks[n].u < .84) locks[n].line.slice(1, 7).forEach((p, i) => i ? pen.lineTo(...p) : pen.moveTo(...p));
+    pen.stroke();
   }
   function step(dt) {
-    if (stopped && finger == null) dt = 0;
+    if (stopped && !finger) dt = 0;
     clock += dt;
-    const from = {...blade};
-    const morning = cut.classList.contains('morning');
-    let goal = morning ? {x:.95, y:.8 + Math.sin(clock*2)*.04} : {x:Math.min(1.42, w/2/R - .35), y:.2 + Math.sin(clock*2)*.04}, speed = 5;
-    if (finger) { goal = finger; speed = 24; }
-    else if (phase === 'cut' || phase === 'dry') { goal = tour(dt*(phase === 'dry' ? 1.35 : 1)); speed = 14; }
-    else if ((left -= dt) <= 0) enter(...AFTER[phase]);
-    blade.x += (goal.x - blade.x)*Math.min(1, dt*speed);
-    blade.y += (goal.y - blade.y)*Math.min(1, dt*speed);
-    let total = 0, mess = 0;
-    for (const s of hairs) {
-      if (phase === 'grow') s.len = Math.min(s.max, s.len + dt*.27*s.max/.8);
-      s.mess += (s.bed - s.mess)*Math.min(1, dt*7);
-      mess += Math.abs(s.mess);
-      total += s.len/s.max;
-      bend(s);
+    const from = {...hand}, back = look === 2;
+    let goal = {x:-1.12, y:-.5 + Math.sin(clock*2)*.05}, speed = 5;
+    if (finger) { goal = finger; speed = 30; }
+    else if (phase === 'bed' && (left -= dt) <= 0) {
+      stroke = Math.min(1, stroke + dt/1.15);
+      const e = stroke*stroke*(3 - 2*stroke), [x, y] = scalp(back ? mix(.75, -.12, e) : mix(-.1, 1.02, e), .98);
+      goal = {x, y}; speed = 22;
+    } else if (phase === 'done' && (left -= dt) <= 0) {
+      if (!chosen) pick((look + 1) % LOOKS.length);
+      wake();
     }
-    calm += ((total/hairs.length < .62 && mess/hairs.length < .25 ? 1 : 0) - calm)*Math.min(1, dt*3);
-    if (finger || phase === 'cut' || phase === 'dry') use(from, blade);
-    for (const b of bits) { b.vy += dt*3.2; b.x += b.vx*dt; b.y += b.vy*dt; b.r += b.spin*dt; }
-    bits = bits.filter(b => b.y < 2.4);
-    render();
-    const size = shear.clientWidth, right = blade.x > 0;
-    shear.style.transform = `translate3d(${cx + blade.x*R - size*.8}px,${cy + blade.y*R - size*.38}px,0)`;
-    dryer.style.transform = `translate3d(${cx + blade.x*R*1.25 - size*(right ? .1 : 1)}px,${cy + blade.y*R - size*.45}px,0) scaleX(${right ? -1 : 1})`;
+    hand.x += (goal.x - hand.x)*Math.min(1, dt*speed);
+    hand.y += (goal.y - hand.y)*Math.min(1, dt*speed);
+    if (!finger && phase === 'bed' && stroke > 0) {
+      brush(from, hand, .72);
+      if (stroke === 1 && phase === 'bed') done();
+    }
+    for (const s of locks) {
+      const [a, l, c] = LOOKS[look](s.u, s.v), ease = s.now == null ? 1 : Math.min(1, dt*7);
+      s.now = mix(s.now ?? a, a, ease); s.size = mix(s.size ?? l, l*s.long, ease); s.curl = mix(s.curl ?? c, c, ease);
+      s.spin += ((s.messy*s.bed - s.turn)*120 - s.spin*11)*dt;
+      s.turn += s.spin*dt;
+    }
+    const tidy = phase === 'done' ? 1 : 0;
+    calm += (tidy - calm)*Math.min(1, dt*5);
+    day += ((tidy ? 1 : .3) - day)*Math.min(1, dt*2.6);
+    pen.setTransform(1, 0, 0, 1, 0, 0);
+    pen.clearRect(0, 0, canvas.width, canvas.height);
+    const dpr = canvas.width/w;
+    render(pen, R*dpr, cx*dpr, cy*dpr);
+    const wide = comb.clientWidth, tilt = Math.atan2(hand.y + .1, hand.x - .05) + Math.PI/2;
+    comb.style.transform = `translate3d(${cx + hand.x*R - wide/2}px,${cy + hand.y*R - wide*.25}px,0) rotate(${tilt}rad)`;
   }
-  const point = e => { const r = cut.getBoundingClientRect(); return {x:(e.clientX - r.left - cx)/R, y:(e.clientY - r.top - cy)/R}; };
-  cut.addEventListener('pointerdown', e => { if (!e.isPrimary) return;
-    if (phase === 'rest') enter('grow'); // still holding the scissors
+  const point = e => { const r = groom.getBoundingClientRect(); return {x:(e.clientX - r.left - cx)/R, y:(e.clientY - r.top - cy)/R}; };
+  groom.addEventListener('pointerdown', e => {
+    if (!e.isPrimary) return;
+    if (phase === 'bed') {
+      if (stroke > 0) for (const s of locks) s.messy = 1; // the visitor takes over a stroke in progress
+      stroke = 0;
+      if (!locks.some(s => !s.messy)) began = clock;
+    }
     finger = point(e);
-    cut.setPointerCapture(e.pointerId);
+    Object.assign(hand, finger);
+    groom.setPointerCapture(e.pointerId);
   });
-  cut.addEventListener('pointermove', e => {
+  groom.addEventListener('pointermove', e => {
     if (!finger || !e.isPrimary) return;
     const next = point(e);
-    use(finger, next); // cover the whole stroke, even when the finger outruns the scissors
+    brush(finger, next, .46);
     finger = next;
+    if (phase === 'done') left = Math.max(left, 3);
   });
-  for (const end of ['pointerup', 'pointercancel']) cut.addEventListener(end, () => {
-    if (!finger) return;
-    finger = null;
-    cut.classList.contains('morning') ? enter('done', 6) : enter('rest', 4);
-  });
+  for (const end of ['pointerup', 'pointercancel']) groom.addEventListener(end, () => { finger = null; if (phase === 'bed') left = 3; });
+  picks.forEach((button, n) => button.onclick = () => { chosen = true; pick(n); if (phase === 'done') left = 5; });
   pause.onclick = () => playState(pause, stopped = !stopped);
-  $('.keep').onclick = () => keep('mens', 'わたしが切りました。', false, (to, serif) => {
+  save.onclick = () => keep('mens', took ? `朝のセット、${took}秒。` : '朝、ひとなで。', false, (to, serif) => {
     to.fillStyle = INK; to.textAlign = 'center';
     to.font = `330px ${serif}`;
     to.letterSpacing = '-22px';
     to.fillText('BOOLE', 530, 330);
     to.letterSpacing = '0px';
-    const zoom = 1080/Math.min(w, R*4.3)*w/canvas.width, high = canvas.height*zoom;
     to.save(); to.beginPath(); to.rect(0, 0, 1080, 1140); to.clip();
-    to.drawImage(canvas, 540 - canvas.width*zoom/2, 1140 - high, canvas.width*zoom, high);
+    render(to, 288, 556, 645);
     to.restore();
   });
-  new ResizeObserver(size).observe(cut);
+  new ResizeObserver(size).observe(groom);
   size();
-  loop(cut, step);
+  loop(groom, step);
 }
 
 const rails = $('.rails');
